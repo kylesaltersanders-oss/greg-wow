@@ -70,7 +70,23 @@
     color:#ffd8a8;background:#4a3820;border:1px solid #a87a3a}
   .jingle:active,.jingle.playing{background:#5c4524}
   .jingle:disabled{opacity:.35;cursor:default}
-  .fullbtn{height:44px;margin-bottom:12px}
+  .scene{position:relative;display:block;width:100%;padding:0;margin-bottom:12px;border-radius:12px;overflow:hidden;cursor:pointer;
+    border:1.5px solid #a87a3a;border-bottom-width:4px;background:#bfe3ef;transition:transform .07s,border-bottom-width .07s}
+  .scene:active{transform:translateY(2px);border-bottom-width:2px}
+  .scene:disabled{opacity:.35;cursor:default}
+  .scene svg{display:block;width:100%;height:auto}
+  .scap{position:absolute;left:10px;bottom:8px;padding:5px 11px;border-radius:999px;background:rgba(33,37,41,.85);color:#ffd8a8;
+    font:800 12.5px system-ui,sans-serif;letter-spacing:.4px}
+  .scene .rec{animation:blink 1s steps(2,start) infinite}
+  @keyframes blink{to{visibility:hidden}}
+  .scene .steam{opacity:.35;transition:opacity .4s}
+  .scene.live .steam{opacity:.9;animation:steam 1.6s ease-in-out infinite alternate}
+  @keyframes steam{from{transform:translateY(2px)}to{transform:translateY(-4px)}}
+  .scene .drops{opacity:0}
+  .scene.live .drops{opacity:1;animation:drip .35s linear infinite}
+  @keyframes drip{from{transform:translateY(-4px)}to{transform:translateY(6px)}}
+  .bub{opacity:0;transform-origin:243px 70px;transform:scale(.6);transition:opacity .08s,transform .12s cubic-bezier(.3,1.6,.6,1)}
+  .bub.on{opacity:1;transform:scale(1)}
   footer{margin-top:16px;text-align:center;font-size:10.5px;letter-spacing:1.5px;color:#7b838d;text-transform:uppercase}
 </style>
 </head>
@@ -90,7 +106,44 @@
     <div class="lanes" id="lanes"><div class="tph" id="tph"></div></div>
   </div>
 
-  <button class="jingle fullbtn" id="fullbtn">▶ PLAY FULL CLIP</button>
+  <button class="scene fullbtn" id="fullbtn" aria-label="Play full clip">
+    <svg viewBox="0 0 400 140" aria-hidden="true">
+      <defs>
+        <pattern id="tile" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#bfe3ef"/><path d="M20 0H0V20" fill="none" stroke="#a4d0df" stroke-width="1.5"/></pattern>
+        <pattern id="curtain" width="22" height="10" patternUnits="userSpaceOnUse"><rect width="22" height="10" fill="#ffb3c7"/><rect width="11" height="10" fill="#ff8fab"/></pattern>
+      </defs>
+      <rect width="400" height="140" fill="url(#tile)"/>
+      <rect y="118" width="400" height="22" fill="#8fbccc"/>
+      <!-- wall camera -->
+      <g transform="translate(34 22)">
+        <rect x="-4" y="-6" width="8" height="14" rx="2" fill="#5c6670"/>
+        <rect x="-2" y="6" width="38" height="20" rx="6" fill="#e9ecef" stroke="#495057" stroke-width="2"/>
+        <circle cx="30" cy="16" r="7" fill="#212529"/><circle cx="30" cy="16" r="3" fill="#4dabf7"/>
+        <circle class="rec" cx="7" cy="12" r="3" fill="#fa5252"/>
+        <path d="M37 18 L120 60 L110 92 Z" fill="#fff59d" opacity=".35"/>
+      </g>
+      <!-- shower rail, head, curtain -->
+      <rect x="150" y="16" width="230" height="5" rx="2.5" fill="#868e96"/>
+      <path d="M330 21 v10 q0 6 -8 6 h-14" fill="none" stroke="#868e96" stroke-width="5" stroke-linecap="round"/>
+      <path d="M296 34 h18 l-3 7 h-12 z" fill="#adb5bd"/>
+      <g class="drops"><rect x="300" y="46" width="2" height="7" rx="1" fill="#74c0fc"/><rect x="305" y="52" width="2" height="7" rx="1" fill="#74c0fc"/><rect x="310" y="47" width="2" height="7" rx="1" fill="#74c0fc"/></g>
+      <path d="M156 21 q8 6 0 12 q8 6 0 12 q8 6 0 12 q8 6 0 12 q8 6 0 12 q8 6 0 12 q8 6 0 12 q8 6 0 12 V118 H380 V21 Z" fill="url(#curtain)" stroke="#e64980" stroke-width="2"/>
+      <g fill="#868e96"><circle cx="165" cy="19" r="4"/><circle cx="195" cy="19" r="4"/><circle cx="225" cy="19" r="4"/><circle cx="255" cy="19" r="4"/><circle cx="285" cy="19" r="4"/><circle cx="315" cy="19" r="4"/><circle cx="345" cy="19" r="4"/><circle cx="372" cy="19" r="4"/></g>
+      <!-- steam -->
+      <g class="steam" fill="#fff" opacity=".85">
+        <circle cx="200" cy="12" r="9"/><circle cx="212" cy="8" r="11"/><circle cx="226" cy="12" r="8"/>
+        <circle cx="300" cy="10" r="10"/><circle cx="314" cy="6" r="12"/><circle cx="330" cy="11" r="9"/>
+      </g>
+      <!-- rubber duck -->
+      <g transform="translate(138 104)"><ellipse cx="0" cy="8" rx="13" ry="8" fill="#ffd43b"/><circle cx="8" cy="-2" r="7" fill="#ffd43b"/><path d="M14 -2 l7 2 l-7 2 z" fill="#ff922b"/><circle cx="10" cy="-4" r="1.5" fill="#212529"/></g>
+      <!-- speech bubble -->
+      <g id="bub" class="bub">
+        <path id="bubShape" d="M168 34 h150 a12 12 0 0 1 12 12 v24 a12 12 0 0 1 -12 12 h-110 l-16 14 l2 -14 h-26 a12 12 0 0 1 -12 -12 v-24 a12 12 0 0 1 12 -12 z" fill="#fff" stroke="#212529" stroke-width="3"/>
+        <text id="bubText" x="243" y="66" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="22" fill="#212529">GREG!</text>
+      </g>
+    </svg>
+    <span class="scap" id="scap">▶ PLAY FULL CLIP</span>
+  </button>
 
   <div class="pads" id="pads"></div>
 
@@ -203,7 +256,8 @@ function drawTrack(){
   if(track.run&&actx)track.pos=Math.min(track.to,track.from+(actx.currentTime-track.t0));
   $('tph').style.left=`calc(${track.pos/fullLen*100}% - 1px)`;
   $('ttime').textContent=`${fmtT(track.pos)} / ${fmtT(fullLen)}`;
-  const fb=$('fullbtn'),fp=track.mode==='full',ft=fp?'❚❚ STOP FULL CLIP':'▶ PLAY FULL CLIP';fb.classList.toggle('playing',fp);if(fb.textContent!==ft)fb.textContent=ft;
+  const fb=$('fullbtn'),fp=track.mode==='full',ft=fp?'❚❚ STOP FULL CLIP':'▶ PLAY FULL CLIP';fb.classList.toggle('playing',fp);if($('scap').textContent!==ft)$('scap').textContent=ft;
+  updateBubble();
   PADS.forEach((p,i)=>{
     const inRange=!!p.at&&track.pos>=p.at[0]&&track.pos<=p.at[1];
     const lit=track.run&&(track.mode==='pad'?i===track.idx:inRange);
@@ -212,6 +266,35 @@ function drawTrack(){
     if(bangerT0!==null&&actx){const bt=actx.currentTime-bangerT0;bl=BANGER_CUES.some(c=>c.file===p.file&&bt>=c.t&&bt<c.t+Math.max(c.d,.18))}
     pads[i].btn.classList.toggle('lit',(track.run&&track.mode==='full'&&inRange)||bl);
   });
+}
+
+// Scene card speech bubble: shows whichever word is sounding right now.
+const BUBBLE={'greg.mp3':'GREG!','wow.mp3':'WOW!','what.mp3':'WHAT?','bloody.mp3':'BLOODY…','camera.mp3':'CAMERA!','bloody-camera.mp3':'BLOODY CAMERA!','camera-female.mp3':'CAMERA!'};
+let bubShown='';
+function currentWord(){
+  if(!powered)return null;
+  if(track.run&&track.mode==='pad')return PADS[track.idx];
+  if(track.run&&track.mode==='full'){
+    const hit=PADS.filter(p=>p.at&&track.pos>=p.at[0]&&track.pos<=p.at[1]).sort((a,b)=>a.lane-b.lane);
+    return hit[0]||null;
+  }
+  if(typeof bangerT0!=='undefined'&&bangerT0!==null&&actx){
+    const bt=actx.currentTime-bangerT0,c=BANGER_CUES.filter(c=>bt>=c.t&&bt<c.t+Math.max(c.d,.2)).pop();
+    return c?PADS.find(p=>p.file===c.file):null;
+  }
+  const playing=document.querySelector('.pad.playing');
+  return playing?PADS[pads.findIndex(x=>x.btn===playing)]:null;
+}
+function updateBubble(){
+  const scene=$('fullbtn'),p=currentWord();
+  scene.classList.toggle('live',!!active&&powered);
+  const t=p?BUBBLE[p.file]||p.name:'';
+  if(t!==bubShown){
+    bubShown=t;
+    if(t){$('bubText').textContent=t;$('bubText').setAttribute('font-size',t.length>10?16:22);$('bubText').setAttribute('fill',p.c2?'#212529':p.c);
+      $('bubShape').setAttribute('stroke',p.c);}
+    $('bub').classList.toggle('on',!!t);
+  }
 }
 
 // Greg Techno Banger: a 128 BPM track built from the clips. Pads light up when their sample hits.
